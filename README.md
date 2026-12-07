@@ -5,6 +5,8 @@ A full-stack case management platform for refugee resettlement organizations, wi
 - **Staff portal:** dashboards, clients, households, kanban case board, tasks, programs and enrollments, appointments, document review, secure messaging, referrals, reports with CSV/PDF export, team management and an audit log.
 - **Refugee self-service portal:** case progress, tasks, appointments (confirm or request changes), document upload, messages with the caseworker, programs and notifications, in **English, Dari and Pashto** (right-to-left supported).
 
+**Live demo:** https://rcms-refugee-case-management-system.netlify.app · **API:** https://rcms-refugee-case-management-system.netlify.app/api
+
 **Stack:** Vue 3 SPA (Vue CLI, Vue Router, Pinia, Chart.js) · Express 5 · MongoDB Atlas (Mongoose) · Netlify Functions
 
 > All data is fictional. This is a portfolio/university project and has not had the independent legal, privacy and security review needed for real client data.
