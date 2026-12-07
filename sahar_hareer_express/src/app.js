@@ -62,6 +62,29 @@ function ensureSeeded() {
   }
   return seedCheck;
 }
+// Health check (runs before the database middleware). Reports database status in plain terms,
+// never the connection string or credentials.
+function describeDbError(err) {
+  const m = String(err?.message || err || '');
+  if (/MONGODB_URI/.test(m)) return 'MONGODB_URI environment variable is missing';
+  if (/auth|Authentication failed/i.test(m)) return 'MongoDB rejected the username or password in MONGODB_URI';
+  if (/ENOTFOUND|querySrv|Invalid scheme|URI/i.test(m)) return 'MONGODB_URI looks malformed (check the cluster address)';
+  if (/whitelist|IP|Server selection timed out|ECONNREFUSED|timed out/i.test(m)) return 'Cannot reach MongoDB Atlas (check Network Access allows 0.0.0.0/0)';
+  return `${err?.name || 'Error'}: ${m.replace(/mongodb(\+srv)?:\/\/[^\s]+/g, '[uri]').slice(0, 160)}`;
+}
+app.get(['/api/health', '/.netlify/functions/api/health'], async (req, res) => {
+  const out = { status: 'ok', time: new Date().toISOString(), database: 'unknown' };
+  try {
+    await connectDB();
+    out.database = 'connected';
+    try { await ensureSeeded(); out.sampleData = 'ready'; } catch (e) { out.sampleData = `failed – ${describeDbError(e)}`; out.status = 'degraded'; }
+  } catch (e) {
+    out.status = 'degraded';
+    out.database = describeDbError(e);
+  }
+  res.status(out.status === 'ok' ? 200 : 503).json(out);
+});
+
 app.use(asyncHandler(async (req, res, next) => {
   await connectDB();
   await ensureSeeded();
@@ -93,7 +116,6 @@ api.get('/', asyncHandler(async (req, res) => {
   });
 }));
 
-api.get('/health', (req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
 api.use('/auth', authLimiter, require('./routes/auth'));
 api.use('/clients', require('./routes/clients'));
 api.use('/households', require('./routes/households'));
