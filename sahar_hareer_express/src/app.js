@@ -51,13 +51,25 @@ const authLimiter = rateLimit({
 // On the very first request against an empty database the synthetic sample data is
 // loaded automatically, so a fresh deployment works without running `npm run seed`.
 // Set AUTO_SEED=false to turn this off.
+// Safety rules: sample data is never loaded over real data. It only runs when the
+// database has no organizations at all, or when the ONLY organizations present are the
+// sample ones from an interrupted seeding run. If any finished or non-sample
+// organization exists, nothing is changed.
+const SAMPLE_SLUGS = ['harbor-light', 'northern-valley'];
 let seedCheck = null;
+async function shouldSeed() {
+  const total = await Organization.countDocuments({});
+  if (total === 0) return true;
+  const finished = await Organization.exists({ seedComplete: { $ne: false } });
+  if (finished) return false;
+  const nonSample = await Organization.exists({ slug: { $nin: SAMPLE_SLUGS } });
+  return !nonSample; // only half-loaded sample data present -> safe to reload it
+}
 function ensureSeeded() {
   if (process.env.AUTO_SEED === 'false') return Promise.resolve();
   if (!seedCheck) {
-    // Seed when the database is empty, or when a previous seeding run was interrupted
-    seedCheck = Promise.all([Organization.estimatedDocumentCount(), Organization.exists({ seedComplete: false })])
-      .then(([n, unfinished]) => (n === 0 || unfinished ? seedDatabase({ reset: true }) : null))
+    seedCheck = shouldSeed()
+      .then((yes) => (yes ? seedDatabase({ reset: true }) : null))
       .catch((err) => { seedCheck = null; throw err; });
   }
   return seedCheck;
