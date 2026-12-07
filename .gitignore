@@ -1,0 +1,7 @@
+node_modules/
+.env
+!sahar_hareer_vue/.env
+dist/
+.netlify/
+*.log
+.DS_Store

@@ -1,0 +1,32 @@
+{
+  "name": "sahar_hareer_vue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RCMS - Refugee Case Management System (Vue.js SPA)",
+  "author": "Sahar Hareer",
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build",
+    "build:netlify": "VUE_APP_API_URL=/api vue-cli-service build"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "dependencies": {
+    "axios": "^1.22.0",
+    "chart.js": "^4.6.3",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.47",
+    "vue-chartjs": "^5.3.7",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@vue/cli-plugin-babel": "^5.0.9",
+    "@vue/cli-service": "^5.0.9",
+    "babel-loader": "^10.1.1"
+  }
+}
