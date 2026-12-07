@@ -1,5 +1,4 @@
 const router = require('express').Router();
-const PDFDocument = require('pdfkit');
 const {
   Client, Case, Appointment, Program, Enrollment, Task, Document, Referral, Household, Conversation, User,
 } = require('../models');
@@ -244,6 +243,7 @@ router.get('/export', requirePermission('reports.export'), asyncHandler(async (r
   await logActivity(req, 'export', 'Report', null, `Exported "${data.title}" (${str(req.query.format) === 'pdf' ? 'PDF' : 'CSV'})`);
 
   if (str(req.query.format) === 'pdf') {
+    const PDFDocument = require('pdfkit'); // loaded only when a PDF is requested
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="rcms-${name}-${stamp}.pdf"`);
     const doc = new PDFDocument({ size: 'LETTER', margin: 50 });
