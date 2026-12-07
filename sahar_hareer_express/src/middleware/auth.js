@@ -2,7 +2,19 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { User, Session } = require('../models');
 
-const secret = () => process.env.JWT_SECRET || 'dev-only-secret-change-me';
+// In production (Netlify) a real JWT_SECRET of at least 16 characters is required.
+// The development fallback is only used when running locally.
+const isDeployed = () => !!(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NODE_ENV === 'production');
+const secret = () => {
+  const s = process.env.JWT_SECRET;
+  if (s && s.length >= 16) return s;
+  if (isDeployed()) {
+    const err = new Error('Server is not configured: JWT_SECRET is missing or too short.');
+    err.status = 503;
+    throw err;
+  }
+  return 'dev-only-secret-change-me';
+};
 const SESSION_HOURS = 8;
 
 // Creates a revocable session and returns a signed JWT that references it
@@ -75,5 +87,6 @@ const requirePermission = (perm) => (req, res, next) => {
 };
 
 module.exports = {
+  isDeployed,
   createSession, signMfaToken, verifyMfaToken, requireAuth, requireRole, requireStaff, canEdit, requireClient, requirePermission,
 };

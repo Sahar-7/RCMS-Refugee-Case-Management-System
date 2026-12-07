@@ -73,10 +73,13 @@ function describeDbError(err) {
   return `${err?.name || 'Error'}: ${m.replace(/mongodb(\+srv)?:\/\/[^\s]+/g, '[uri]').slice(0, 160)}`;
 }
 app.get(['/api/health', '/.netlify/functions/api/health'], async (req, res) => {
-  const out = { status: 'ok', time: new Date().toISOString(), database: 'unknown' };
+  const jwtOk = !!(process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16);
+  const out = { status: 'ok', time: new Date().toISOString(), database: 'unknown', jwtSecret: jwtOk ? 'configured' : 'missing or too short' };
+  if (!jwtOk) out.status = 'degraded';
   try {
     await connectDB();
     out.database = 'connected';
+    out.dbName = process.env.DB_NAME ? 'set' : 'default (rcms)';
     try { await ensureSeeded(); out.sampleData = 'ready'; } catch (e) { out.sampleData = `failed – ${describeDbError(e)}`; out.status = 'degraded'; }
   } catch (e) {
     out.status = 'degraded';
